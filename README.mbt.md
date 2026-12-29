@@ -20,6 +20,10 @@ Zero runtime dependencies, single native binary, and also compiles to WASM.
 ```bash
 moon build --target native
 moon run cmd/main -- sample.csv
+
+# The core library also compiles to WebAssembly and JS backends
+# (the file-I/O CLI is native-only; other backends link a stub entry)
+moon build --target wasm-gc
 ```
 
 Or build & install the binary:
