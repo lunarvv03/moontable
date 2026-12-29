@@ -553,3 +553,145 @@ pub fn Table::join_inner(
   }
   out
 }
+
+///|
+/// Find the first occurrence of `needle` in `s` (plain substring search).
+pub fn find_substring(s : String, needle : String) -> Int32? {
+  let slen = s.length()
+  let nlen = needle.length()
+  if nlen == 0 {
+    return Some(0)
+  }
+  if nlen > slen {
+    return None
+  }
+  let mut i = 0
+  while i + nlen <= slen {
+    let mut j = 0
+    let mut ok = true
+    while ok && j < nlen {
+      if s[i + j] != needle[j] {
+        ok = false
+      }
+      j = j + 1
+    }
+    if ok {
+      return Some(i)
+    }
+    i = i + 1
+  }
+  None
+}
+
+///|
+/// Split a comma-separated list, trimming whitespace around each item.
+pub fn split_commas(s : String) -> Array[String] {
+  let out : Array[String] = []
+  let cur : Array[Char] = []
+  for c in s.iter() {
+    if c == ',' {
+      out.push(String::from_iter(cur.iter()).trim().to_owned())
+      cur.clear()
+    } else {
+      cur.push(c)
+    }
+  }
+  out.push(String::from_iter(cur.iter()).trim().to_owned())
+  out
+}
+
+///|
+/// Parse a filter expression like "salary>=100000" or "name~lin".
+pub fn parse_condition(expr : String) -> Condition? {
+  let s = expr.trim().to_owned()
+  let ops2 : Array[(String, Op)] = [
+    (">=", Op::Ge),
+    ("<=", Op::Le),
+    ("!=", Op::Ne),
+  ]
+  let mut i = 0
+  while i < ops2.length() {
+    let (token, op) = ops2[i]
+    match find_substring(s, token) {
+      Some(pos) =>
+        return Some(
+          Condition::new(
+            s.clamped_view(start=0, end=pos).to_owned(),
+            op,
+            s.clamped_view(start=pos + 2, end=s.length()).to_owned(),
+          ),
+        )
+      None => ()
+    }
+    i = i + 1
+  }
+  let ops1 : Array[(String, Op)] = [
+    ("=", Op::Eq),
+    (">", Op::Gt),
+    ("<", Op::Lt),
+    ("~", Op::Contains),
+    ("^", Op::StartsWith),
+    ("$", Op::EndsWith),
+  ]
+  i = 0
+  while i < ops1.length() {
+    let (token, op) = ops1[i]
+    match find_substring(s, token) {
+      Some(pos) =>
+        return Some(
+          Condition::new(
+            s.clamped_view(start=0, end=pos).to_owned(),
+            op,
+            s.clamped_view(start=pos + 1, end=s.length()).to_owned(),
+          ),
+        )
+      None => ()
+    }
+    i = i + 1
+  }
+  None
+}
+
+///|
+fn parse_agg_one(p : String) -> Agg? {
+  if !p.has_suffix(")") {
+    return None
+  }
+  let lparen = match find_substring(p, "(") {
+    Some(i) => i
+    None => return None
+  }
+  let fname = p.clamped_view(start=0, end=lparen).trim().to_owned().to_lower()
+  let col = p
+    .clamped_view(start=lparen + 1, end=p.length() - 1)
+    .trim()
+    .to_owned()
+  let kind = match fname {
+    "count" => AggKind::Count
+    "sum" => AggKind::Sum
+    "avg" | "mean" => AggKind::Avg
+    "min" => AggKind::Min
+    "max" => AggKind::Max
+    _ => return None
+  }
+  Some(Agg::new(col, kind))
+}
+
+///|
+/// Parse an aggregate spec like "sum(x),avg(x),count(_)".
+pub fn parse_agg_spec(spec : String) -> Array[Agg] {
+  let out : Array[Agg] = []
+  let parts = split_commas(spec)
+  let mut i = 0
+  while i < parts.length() {
+    let p = parts[i].trim().to_owned()
+    if p.length() > 0 {
+      match parse_agg_one(p) {
+        Some(a) => out.push(a)
+        None => ()
+      }
+    }
+    i = i + 1
+  }
+  out
+}

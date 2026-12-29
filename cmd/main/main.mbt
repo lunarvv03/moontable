@@ -13,118 +13,6 @@ fn print_version() -> Unit {
 }
 
 ///|
-fn split_commas(s : String) -> Array[String] {
-  let out : Array[String] = []
-  let cur : Array[Char] = []
-  for c in s.iter() {
-    if c == ',' {
-      out.push(String::from_iter(cur.iter()).trim().to_owned())
-      cur.clear()
-    } else {
-      cur.push(c)
-    }
-  }
-  out.push(String::from_iter(cur.iter()).trim().to_owned())
-  out
-}
-
-///|
-/// Parse a filter expression like "salary>=100000" or "name~lin".
-fn parse_condition(expr : String) -> @lib.Condition? {
-  let s = expr.trim().to_owned()
-  // two-char operators first
-  let ops2 : Array[(String, @lib.Op)] = [
-    (">=", @lib.Op::Ge),
-    ("<=", @lib.Op::Le),
-    ("!=", @lib.Op::Ne),
-  ]
-  let mut i = 0
-  while i < ops2.length() {
-    let (token, op) = ops2[i]
-    match find_sub(s, token) {
-      Some(pos) =>
-        return Some(
-          @lib.Condition::new(
-            s.clamped_view(start=0, end=pos).to_owned(),
-            op,
-            s.clamped_view(start=pos + 2, end=s.length()).to_owned(),
-          ),
-        )
-      None => ()
-    }
-    i = i + 1
-  }
-  let ops1 : Array[(String, @lib.Op)] = [
-    ("=", @lib.Op::Eq),
-    (">", @lib.Op::Gt),
-    ("<", @lib.Op::Lt),
-    ("~", @lib.Op::Contains),
-    ("^", @lib.Op::StartsWith),
-    ("$", @lib.Op::EndsWith),
-  ]
-  i = 0
-  while i < ops1.length() {
-    let (token, op) = ops1[i]
-    match find_sub(s, token) {
-      Some(pos) =>
-        return Some(
-          @lib.Condition::new(
-            s.clamped_view(start=0, end=pos).to_owned(),
-            op,
-            s.clamped_view(start=pos + 1, end=s.length()).to_owned(),
-          ),
-        )
-      None => ()
-    }
-    i = i + 1
-  }
-  None
-}
-
-///|
-fn parse_aggs(spec : String) -> Array[@lib.Agg] {
-  let out : Array[@lib.Agg] = []
-  let parts = split_commas(spec)
-  let mut i = 0
-  while i < parts.length() {
-    let p = parts[i].trim().to_owned()
-    if p.length() > 0 {
-      match parse_agg_one(p) {
-        Some(a) => out.push(a)
-        None => println("warning: unknown aggregate: " + p)
-      }
-    }
-    i = i + 1
-  }
-  out
-}
-
-///|
-fn parse_agg_one(p : String) -> @lib.Agg? {
-  if !p.has_suffix(")") {
-    return None
-  }
-  let lparen = match find_sub(p, "(") {
-    Some(i) => i
-    None => return None
-  }
-  let fname = p.clamped_view(start=0, end=lparen).trim().to_owned().to_lower()
-  let col = p
-    .clamped_view(start=lparen + 1, end=p.length() - 1)
-    .trim()
-    .to_owned()
-  let kind = match fname {
-    "count" => @lib.AggKind::Count
-    "sum" => @lib.AggKind::Sum
-    "avg" | "mean" => @lib.AggKind::Avg
-    "min" => @lib.AggKind::Min
-    "max" => @lib.AggKind::Max
-    _ => return None
-  }
-  Some(@lib.Agg::new(col, kind))
-}
-
-///|
 async fn run(args : Array[String]) -> Unit {
   let files : Array[String] = []
   let wheres : Array[@lib.Condition] = []
@@ -161,7 +49,7 @@ async fn run(args : Array[String]) -> Unit {
       use_color = false
     } else if a == "--where" && i + 1 < args.length() {
       i = i + 1
-      match parse_condition(args[i]) {
+      match @lib.parse_condition(args[i]) {
         Some(c) => wheres.push(c)
         None => {
           println("error: cannot parse condition: " + args[i])
@@ -170,17 +58,17 @@ async fn run(args : Array[String]) -> Unit {
       }
     } else if a == "--select" && i + 1 < args.length() {
       i = i + 1
-      selected = split_commas(args[i])
+      selected = @lib.split_commas(args[i])
     } else if a == "--group" && i + 1 < args.length() {
       i = i + 1
-      group_cols = split_commas(args[i])
+      group_cols = @lib.split_commas(args[i])
     } else if a == "--agg" && i + 1 < args.length() {
       i = i + 1
-      aggs = parse_aggs(args[i])
+      aggs = @lib.parse_agg_spec(args[i])
     } else if a == "--sort" && i + 1 < args.length() {
       i = i + 1
       let spec = args[i]
-      match find_sub(spec, ":") {
+      match @lib.find_substring(spec, ":") {
         Some(pos) => {
           sort_col = spec.clamped_view(start=0, end=pos).trim().to_owned()
           let dir = spec
@@ -344,36 +232,8 @@ fn print_info(t : @lib.Table) -> Unit {
 }
 
 ///|
-fn find_sub(s : String, needle : String) -> Int32? {
-  let slen = s.length()
-  let nlen = needle.length()
-  if nlen == 0 {
-    return Some(0)
-  }
-  if nlen > slen {
-    return None
-  }
-  let mut i = 0
-  while i + nlen <= slen {
-    let mut j = 0
-    let mut ok = true
-    while ok && j < nlen {
-      if s[i + j] != needle[j] {
-        ok = false
-      }
-      j = j + 1
-    }
-    if ok {
-      return Some(i)
-    }
-    i = i + 1
-  }
-  None
-}
-
-///|
 /// Pick the parser from the file extension: .jsonl/.ndjson -> JSON Lines,
-/// .json -> JSON document, anything else -> CSV.
+/// .json -> JSON document, .tsv/.tab -> TSV, anything else -> CSV.
 fn parse_input(path : String, text : String) -> @lib.Table {
   if path.has_suffix(".jsonl") || path.has_suffix(".ndjson") {
     @lib.parse_jsonl(text)

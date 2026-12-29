@@ -18,6 +18,8 @@ pub fn compare_values(Value, Value) -> Int32
 
 pub fn csv_field(String) -> String
 
+pub fn find_substring(String, String) -> Int32?
+
 pub fn format_csv(Table) -> String
 
 pub fn format_json(Table) -> String
@@ -38,6 +40,10 @@ pub fn line_chart_svg(Table, String, String, String) -> String
 
 pub fn matches_condition(Value, Op, String) -> Bool
 
+pub fn parse_agg_spec(String) -> Array[Agg]
+
+pub fn parse_condition(String) -> Condition?
+
 pub fn parse_csv(String) -> Table
 
 pub fn parse_double_text(String) -> Double?
@@ -51,6 +57,8 @@ pub fn parse_jsonl(String) -> Table
 pub fn parse_tsv(String) -> Table
 
 pub fn scatter_chart_svg(Table, String, String, String) -> String
+
+pub fn split_commas(String) -> Array[String]
 
 // Errors
 
