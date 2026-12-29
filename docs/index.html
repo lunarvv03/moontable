@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>moontable — in-browser demo</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a20;--line:#262b33;--text:#e8eaed;--muted:#9aa3af;--accent:#4f8cff;--green:#38c172;--warn:#f2b134}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55}
+  header{padding:36px 24px 18px;max-width:1120px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:1.9rem}
+  header h1 span{color:var(--accent)}
+  header p{margin:0;color:var(--muted);font-size:.95rem}
+  header .links{margin-top:10px;font-size:.85rem}
+  header .links a{color:var(--accent);text-decoration:none;margin-right:16px}
+  main{max-width:1120px;margin:0 auto;padding:0 24px 60px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:.95rem;color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+  textarea,input,select{width:100%;background:#0f1115;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem}
+  textarea{min-height:190px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:10px}
+  label{display:block;font-size:.74rem;color:var(--muted);margin:0 0 4px}
+  button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:12px}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);margin-left:8px}
+  button:hover{filter:brightness(1.1)}
+  .out{margin-top:14px;overflow:auto;max-width:100%}
+  .out table{border-collapse:collapse;width:100%;font-size:.84rem}
+  .out th,.out td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+  .out th{background:#1d2129;color:var(--accent);font-weight:600}
+  .out tr:nth-child(even) td{background:#14171c}
+  .out .error{color:var(--warn);font-size:.9rem}
+  #info{margin:0;color:var(--muted);font-size:.8rem;font-family:ui-monospace,monospace;white-space:pre-wrap}
+  #chartbox{min-height:120px;overflow:auto}
+  #chartbox svg{max-width:100%;height:auto;border-radius:8px}
+  #exportout{margin-top:10px;min-height:80px}
+  footer{max-width:1120px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:.78rem}
+  .hint{color:var(--muted);font-size:.78rem;margin-top:8px}
+  code{background:#1d2129;border-radius:5px;padding:1px 6px;font-size:.82em}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>moontable</span> — in-browser demo</h1>
+  <p>Query, aggregate and chart CSV data entirely in your browser. The entire engine is compiled from MoonBit to JavaScript — no server, no data upload.</p>
+  <div class="links">
+    <a href="https://github.com/lunarvv03/moontable">GitHub repo</a>
+    <a href="https://mooncakes.io/docs/lunarvv03/moontable">mooncakes.io</a>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Data (CSV)</h2>
+    <textarea id="csv" spellcheck="false"></textarea>
+    <div class="row">
+      <div>
+        <label>Or load a file</label>
+        <input id="file" type="file" accept=".csv,.tsv,.jsonl,.json,text/csv,text/plain">
+      </div>
+      <div>
+        <label>Quick samples</label>
+        <select id="sample">
+          <option value="employees">Employees (dept / salary / score)</option>
+          <option value="sales">Monthly sales (bar / line)</option>
+          <option value="events">Events (JSONL → CSV-like)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Query pipeline</h2>
+    <div class="row">
+      <div><label>Filter (e.g. <code>salary&gt;=110000</code>, <code>name~ada</code>)</label><input id="cond" placeholder="salary>=110000"></div>
+      <div><label>Sort (e.g. <code>salary:desc</code>)</label><input id="sort" placeholder="salary:desc"></div>
+    </div>
+    <div class="row3">
+      <div><label>Group by (comma-separated)</label><input id="group" placeholder="dept"></div>
+      <div><label>Aggregates</label><input id="agg" placeholder="count(_),avg(salary)"></div>
+      <div><label>Head</label><input id="head" placeholder="10"></div>
+    </div>
+    <button id="run">Run query</button>
+    <button id="export" class="ghost">Export</button>
+    <select id="fmt" style="width:auto;display:inline-block;margin-left:8px">
+      <option value="csv">CSV</option>
+      <option value="tsv">TSV</option>
+      <option value="json">JSON</option>
+      <option value="table">Table text</option>
+    </select>
+    <div id="table" class="out"></div>
+    <pre id="exportout" hidden></pre>
+    <div class="hint">Table info:</div>
+    <pre id="info"></pre>
+  </section>
+
+  <section class="card" style="grid-column:1/-1">
+    <h2>Charts (SVG)</h2>
+    <div class="row3">
+      <div>
+        <label>Chart type</label>
+        <select id="chart">
+          <option value="bar">Bar chart</option>
+          <option value="line">Line chart</option>
+          <option value="scatter">Scatter plot</option>
+          <option value="histogram">Histogram</option>
+        </select>
+      </div>
+      <div><label>X column (category / numeric)</label><input id="xcol" placeholder="dept"></div>
+      <div><label>Y column (numeric)</label><input id="ycol" placeholder="salary"></div>
+    </div>
+    <button id="draw">Draw chart</button>
+    <div id="chartbox"></div>
+  </section>
+</main>
+<footer>
+  <p>moontable — terminal data toolkit in pure MoonBit. This page uses the MoonBit JS backend (<code>moonbit-demo.js</code>, ~170 KB) built from the same pure-function core as the native CLI. Source on GitHub; published at <code>lunarvv03/moontable</code> on mooncakes.io.</p>
+</footer>
+<script type="module" src="./demo.js"></script>
+</body>
+</html>

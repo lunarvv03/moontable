@@ -1,0 +1,5 @@
+import {
+  "lunarvv03/moontable" @lib,
+}
+
+pkgtype(kind: "foreign_library")

@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "lunarvv03/moontable/webdemo"
+
+// Values
+pub fn mt_chart(String, String, String, String, String) -> String
+
+pub fn mt_export(String, String, String, String, String, String, String) -> String
+
+pub fn mt_info(String) -> String
+
+pub fn mt_query(String, String, String, String, String, String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
