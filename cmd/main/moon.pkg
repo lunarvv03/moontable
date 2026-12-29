@@ -10,7 +10,10 @@ import {
 
 options(
   "allow-experimental-packages": true,
-  targets: { "main.mbt": ["native"], "wasm_stub.mbt": ["wasm", "wasm-gc", "js"] },
+  targets: {
+    "main.mbt": [ "native" ],
+    "wasm_stub.mbt": [ "wasm", "wasm-gc", "js" ],
+  },
 )
 
 pkgtype(kind: "executable")

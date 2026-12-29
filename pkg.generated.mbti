@@ -26,6 +26,8 @@ pub fn format_table(Table, Bool) -> String
 
 pub fn format_tsv(Table) -> String
 
+pub fn histogram_svg(Table, String, Int32, String) -> String
+
 pub fn infer_value(String) -> Value
 
 pub fn json_stringify(Json) -> String
@@ -45,6 +47,10 @@ pub fn parse_int_text(String) -> Int32?
 pub fn parse_json(String) -> Json?
 
 pub fn parse_jsonl(String) -> Table
+
+pub fn parse_tsv(String) -> Table
+
+pub fn scatter_chart_svg(Table, String, String, String) -> String
 
 // Errors
 
