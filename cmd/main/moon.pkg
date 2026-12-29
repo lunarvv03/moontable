@@ -1,11 +1,16 @@
 import {
   "lunarvv03/moontable" @lib,
+}
+
+#cfg(target = "native")
+import {
   "moonbitlang/core/env",
   "moonbitlang/core/async/fs",
 }
 
 options(
   "allow-experimental-packages": true,
+  targets: { "main.mbt": ["native"], "wasm_stub.mbt": ["wasm", "wasm-gc", "js"] },
 )
 
 pkgtype(kind: "executable")
