@@ -16,6 +16,19 @@ Zero runtime dependencies, single native binary, and also compiles to WASM.
 - **Charts** — standalone SVG **bar**, **line**, **scatter** and **histogram** charts generated from your filtered/grouped data
 - **Table info** — row/column counts and per-column type summary
 
+## Live demo (browser, no install)
+
+Open **https://lunarvv03.github.io/moontable/** — paste or load a CSV file, run
+filters / aggregations, export CSV/TSV/JSON, and draw SVG charts. The demo is the
+same pure-function core compiled to JavaScript (`moon build --target js`) with a
+small DOM glue (`docs/demo.js`); the export API lives in `webdemo/`.
+
+## Install from mooncakes
+
+```bash
+moon add lunarvv03/moontable
+```
+
 ## Quick start
 
 ```bash
@@ -109,8 +122,11 @@ Sample output:
 ├── query.mbt      filter / select / sort / group-aggregate / join
 ├── json.mbt       JSON parser/serializer, JSONL table reader, JSON output
 ├── format.mbt     table / CSV / TSV output + SVG bar & line charts
-├── cmd/main/      command-line interface
-└── *_wbtest.mbt   whitebox tests (value + csv + query + format)
+├── cmd/main/      command-line interface (native-only)
+├── webdemo/       browser-demo exports (MoonBit JS backend, ES module)
+├── docs/          static demo page (GitHub Pages)
+├── scripts/       smoke.sh — end-to-end smoke test
+└── *_wbtest.mbt   whitebox tests (value, csv/tsv, json, query, format, charts, parsing)
 ```
 
 ## Develop

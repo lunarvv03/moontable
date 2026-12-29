@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- Library: expose query-DSL parsing helpers (`parse_condition`, `parse_agg_spec`,
+  `split_commas`, `find_substring`); the CLI now reuses them
+- Browser demo: `webdemo` package exporting `mt_query` / `mt_export` / `mt_chart` /
+  `mt_info` through the MoonBit JS backend, static page in `docs/`
+- `scripts/smoke.sh`: end-to-end smoke test (unit tests, 4 backends, every CLI
+  feature, JS demo exports)
+- Test suite grown to 52 tests
+
 ## 0.3.0
 
 - TSV input (`.tsv` / `.tab`) sharing the RFC 4180 parser
