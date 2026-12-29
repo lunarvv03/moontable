@@ -1,5 +1,7 @@
 # Reproducible Demo (acceptance walkthrough)
 
+[简体中文](DEMO.zh.md) | **English**
+
 Everything below runs from the repository root with the MoonBit toolchain installed
 (`curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash`).
 

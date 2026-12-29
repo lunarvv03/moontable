@@ -1,5 +1,7 @@
 # moontable
 
+**English** | [简体中文](README.zh.md)
+
 **moontable** — a terminal data toolkit for developers and analysts: read CSV, query, aggregate, join, and visualize — all in pure MoonBit.
 
 Zero runtime dependencies, single native binary, and also compiles to WASM.
@@ -40,12 +42,8 @@ moon run cmd/main -- sample.csv
 moon build --target wasm-gc
 ```
 
-Or build & install the binary:
-
-```bash
-moon build --target native
-./_build/native/debug/build/cmd/main/main.exe eval <file.csv> ...
-```
+After `moon build --target native`, the binary is at
+`_build/native/debug/build/cmd/main/main.exe` (or just use `moon run cmd/main -- ...`).
 
 ## Usage
 
@@ -68,7 +66,7 @@ Query options:
 | `--join other.csv --on col [--right-on col]` | Inner join on a key column |
 | `--format table\|csv\|tsv\|json` | Output format (default: table) |
 | `--no-color` | Disable ANSI colors |
-| `--chart bar\|line --x col --y col [--out file.svg]` | Render SVG chart of the result |
+| `--chart bar\|line\|scatter\|histogram --x col --y col [--out file.svg]` | Render SVG chart of the result (histogram needs only `--y`) |
 | `--where` can be repeated | Multiple conditions are ANDed |
 
 Pipeline order: **join → where → group/agg → select → sort → tail → head**.
@@ -121,7 +119,7 @@ Sample output:
 ├── csv.mbt        RFC 4180 CSV reader
 ├── query.mbt      filter / select / sort / group-aggregate / join
 ├── json.mbt       JSON parser/serializer, JSONL table reader, JSON output
-├── format.mbt     table / CSV / TSV output + SVG bar & line charts
+├── format.mbt     table / CSV / TSV output + SVG bar, line, scatter, histogram charts
 ├── cmd/main/      command-line interface (native-only)
 ├── webdemo/       browser-demo exports (MoonBit JS backend, ES module)
 ├── docs/          static demo page (GitHub Pages)
