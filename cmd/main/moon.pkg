@@ -1,0 +1,11 @@
+import {
+  "lunarvv03/moontable" @lib,
+  "moonbitlang/core/env",
+  "moonbitlang/core/async/fs",
+}
+
+options(
+  "allow-experimental-packages": true,
+)
+
+pkgtype(kind: "executable")
