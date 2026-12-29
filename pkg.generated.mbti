@@ -20,11 +20,17 @@ pub fn csv_field(String) -> String
 
 pub fn format_csv(Table) -> String
 
+pub fn format_json(Table) -> String
+
 pub fn format_table(Table, Bool) -> String
 
 pub fn format_tsv(Table) -> String
 
 pub fn infer_value(String) -> Value
+
+pub fn json_stringify(Json) -> String
+
+pub fn json_to_table(Json) -> Table
 
 pub fn line_chart_svg(Table, String, String, String) -> String
 
@@ -35,6 +41,10 @@ pub fn parse_csv(String) -> Table
 pub fn parse_double_text(String) -> Double?
 
 pub fn parse_int_text(String) -> Int32?
+
+pub fn parse_json(String) -> Json?
+
+pub fn parse_jsonl(String) -> Table
 
 // Errors
 
@@ -59,6 +69,16 @@ pub struct Condition {
   value : String
 }
 pub fn Condition::new(String, Op, String) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Json {
+  JNull
+  JBool(Bool)
+  JNum(Double)
+  JStr(String)
+  JArr(Array[Json])
+  JObj(Array[(String, Json)])
+}
 
 pub(all) enum Op {
   Eq

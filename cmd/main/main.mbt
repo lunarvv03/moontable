@@ -3,7 +3,7 @@
 ///|
 fn print_help() -> Unit {
   println(
-    "moontable — terminal data toolkit for CSV data\n\nUsage:\n  moontable <file.csv> [query options]        Run a query pipeline\n  moontable info <file.csv>                   Show table summary\n  moontable --help | --version\n\nQuery options:\n  --where \"col=value\"      Filter rows (ops: = != > >= < <= ~ ^ $)\n                           ~ contains, ^ starts with, $ ends with (case-insensitive)\n  --select a,b,c           Project columns, in order\n  --sort col[:desc]        Sort by a column (default ascending)\n  --head N | --tail N      Keep first / last N rows\n  --group a,b              Group by columns\n  --agg \"sum(x),avg(x),count(_),min(x),max(x)\"\n                           Aggregates (use with --group; count(_) counts rows)\n  --join other.csv --on col [--right-on col]\n                           Inner join another CSV on a key column\n  --format table|csv|tsv   Output format (default: table)\n  --no-color               Disable ANSI color in table output\n\nChart options:\n  --chart bar|line         Render an SVG chart of the (filtered) table\n  --x col --y col          Category and numeric columns\n  --out file.svg           Write SVG to a file (default: stdout)\n\nPipeline order: join -> where -> group/agg -> select -> sort -> head/tail",
+    "moontable — terminal data toolkit for CSV data\n\nUsage:\n  moontable <file> [query options]            Run a query pipeline (CSV / JSONL / JSON)\n  moontable info <file.csv>                   Show table summary\n  moontable --help | --version\n\nQuery options:\n  --where \"col=value\"      Filter rows (ops: = != > >= < <= ~ ^ $)\n                           ~ contains, ^ starts with, $ ends with (case-insensitive)\n  --select a,b,c           Project columns, in order\n  --sort col[:desc]        Sort by a column (default ascending)\n  --head N | --tail N      Keep first / last N rows\n  --group a,b              Group by columns\n  --agg \"sum(x),avg(x),count(_),min(x),max(x)\"\n                           Aggregates (use with --group; count(_) counts rows)\n  --join other.csv --on col [--right-on col]\n                           Inner join another CSV on a key column\n  --format table|csv|tsv|json   Output format (default: table)\n  --no-color               Disable ANSI color in table output\n\nChart options:\n  --chart bar|line         Render an SVG chart of the (filtered) table\n  --x col --y col          Category and numeric columns\n  --out file.svg           Write SVG to a file (default: stdout)\n\nPipeline order: join -> where -> group/agg -> select -> sort -> head/tail",
   )
 }
 
@@ -245,7 +245,7 @@ async fn run(args : Array[String]) -> Unit {
   }
   let file = files[0]
   let text = @fs.read_text(file)
-  let mut t = @lib.parse_csv(text)
+  let mut t = parse_input(file, text)
 
   // join
   if join_file != "" {
@@ -253,7 +253,7 @@ async fn run(args : Array[String]) -> Unit {
       println("error: --join requires --on <column>")
       @env.exit(2)
     }
-    let other = @lib.parse_csv(@fs.read_text(join_file))
+    let other = parse_input(join_file, @fs.read_text(join_file))
     let rkey = if right_on == "" { on_col } else { right_on }
     t = t.join_inner(other, on_col, rkey)
   }
@@ -304,6 +304,7 @@ async fn run(args : Array[String]) -> Unit {
   match fmt {
     "csv" => println(@lib.format_csv(t))
     "tsv" => println(@lib.format_tsv(t))
+    "json" => println(@lib.format_json(t))
     _ => println(@lib.format_table(t, use_color))
   }
 }
@@ -367,6 +368,22 @@ fn find_sub(s : String, needle : String) -> Int32? {
     i = i + 1
   }
   None
+}
+
+///|
+/// Pick the parser from the file extension: .jsonl/.ndjson -> JSON Lines,
+/// .json -> JSON document, anything else -> CSV.
+fn parse_input(path : String, text : String) -> @lib.Table {
+  if path.has_suffix(".jsonl") || path.has_suffix(".ndjson") {
+    @lib.parse_jsonl(text)
+  } else if path.has_suffix(".json") {
+    match @lib.parse_json(text) {
+      Some(j) => @lib.json_to_table(j)
+      None => @lib.parse_jsonl(text)
+    }
+  } else {
+    @lib.parse_csv(text)
+  }
 }
 
 ///|
