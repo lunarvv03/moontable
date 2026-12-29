@@ -4,7 +4,7 @@
 /// Parse RFC 4180 CSV text into a Table. The first record is the header row.
 /// Supports quoted fields, embedded quotes ("") and commas/newlines inside quotes.
 /// Fully empty records are skipped; short records are padded with Null cells.
-pub fn parse_csv(text : String) -> Table {
+fn parse_delimited(text : String, delim : Char) -> Table {
   let raw_rows : Array[Array[String]] = []
   let mut row : Array[String] = []
   let cell : Array[Char] = []
@@ -45,7 +45,7 @@ pub fn parse_csv(text : String) -> Table {
       row_pending = true
       continue
     }
-    if c == ',' {
+    if c == delim {
       row.push(String::from_iter(cell.iter()))
       cell.clear()
       row_pending = true
@@ -99,4 +99,17 @@ pub fn parse_csv(text : String) -> Table {
     ri = ri + 1
   }
   table
+}
+
+///|
+/// Parse RFC 4180 CSV text (comma separated).
+pub fn parse_csv(text : String) -> Table {
+  parse_delimited(text, ',')
+}
+
+///|
+/// Parse tab-separated values. Quoting rules follow the same state machine
+/// as CSV so quoted tabs/newlines keep working.
+pub fn parse_tsv(text : String) -> Table {
+  parse_delimited(text, '\t')
 }
