@@ -1,0 +1,113 @@
+# moontable
+
+**moontable** — a terminal data toolkit for developers and analysts: read CSV, query, aggregate, join, and visualize — all in pure MoonBit.
+
+Zero runtime dependencies, single native binary, and also compiles to WASM.
+
+## Features
+
+- **RFC 4180 CSV reader** — quoting, escaped quotes, embedded commas/newlines, CRLF/LF, empty records; automatic type inference (`Int`, `Double`, `Bool`, `String`, `Null`)
+- **Query pipeline** — `--where` (8 operators, case-insensitive text matching), `--select`, `--sort`, `--head`, `--tail`
+- **Aggregation** — `group by` columns with `count`, `sum`, `avg`, `min`, `max`, multiple aggregates per group
+- **Inner join** — merge two CSV tables on a key column
+- **Output** — aligned ANSI-colored terminal table, CSV export (pipe-friendly), TSV export
+- **Charts** — standalone SVG **bar** and **line** charts generated from your filtered/grouped data
+- **Table info** — row/column counts and per-column type summary
+
+## Quick start
+
+```bash
+moon build --target native
+moon run cmd/main -- sample.csv
+```
+
+Or build & install the binary:
+
+```bash
+moon build --target native
+./_build/native/debug/build/cmd/main/main.exe eval <file.csv> ...
+```
+
+## Usage
+
+```
+moontable <file.csv> [query options]
+moontable info <file.csv>
+moontable --help | --version
+```
+
+Query options:
+
+| Option | Description |
+|---|---|
+| `--where "col=value"` | Filter rows. Operators: `= != > >= < <= ~ ^ $` (`~` contains, `^` starts with, `$` ends with; case-insensitive) |
+| `--select a,b,c` | Project columns in order |
+| `--sort col[:desc]` | Sort ascending (default) or descending |
+| `--head N` / `--tail N` | Keep first / last N rows |
+| `--group a,b` | Group by columns |
+| `--agg "sum(x),avg(x),count(_),min(x),max(x)"` | Aggregates (use with `--group`; `count(_)` counts rows) |
+| `--join other.csv --on col [--right-on col]` | Inner join on a key column |
+| `--format table\|csv\|tsv` | Output format (default: table) |
+| `--no-color` | Disable ANSI colors |
+| `--chart bar\|line --x col --y col [--out file.svg]` | Render SVG chart of the result |
+| `--where` can be repeated | Multiple conditions are ANDed |
+
+Pipeline order: **join → where → group/agg → select → sort → tail → head**.
+
+## Examples
+
+```bash
+# Top 3 engineering salaries as a table
+moontable data.csv --where "dept=eng" --sort salary:desc --head 3
+
+# Average salary per department
+moontable data.csv --group dept --agg "count(_),avg(salary),max(salary)"
+
+# Filter + CSV export via pipe
+moontable data.csv --where "score>=90" --format csv > top.csv
+
+# Join with a lookup table
+moontable data.csv --join depts.csv --on dept --select name,dept,floor
+
+# Bar chart of salaries
+moontable data.csv --chart bar --x name --y salary --out salaries.svg
+
+# Table overview
+moontable info data.csv
+```
+
+Sample output:
+
+```
+ name     | dept     | salary | score
+----------+----------+--------+-------
+ Ada      | eng      | 120000 |  95.5
+ Grace    | eng      | 130000 |    88
+ Linus    | eng      | 110000 |  91.5
+ Margaret | ops      |  90000 |    99
+ Alan     | research | 105000 |    85
+```
+
+## Project structure
+
+```
+├── types.mbt      value model, number parsing, type inference, Table
+├── csv.mbt        RFC 4180 CSV reader
+├── query.mbt      filter / select / sort / group-aggregate / join
+├── format.mbt     table / CSV / TSV output + SVG bar & line charts
+├── cmd/main/      command-line interface
+└── *_wbtest.mbt   whitebox tests (value + csv + query + format)
+```
+
+## Develop
+
+```bash
+moon check
+moon test
+moon fmt
+moon info
+```
+
+## License
+
+Apache-2.0
