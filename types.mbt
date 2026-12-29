@@ -206,16 +206,19 @@ pub struct Table {
 }
 
 ///|
+/// Create an empty table with the given column names.
 pub fn Table::new(columns : Array[String]) -> Table {
   { columns, rows: [], }
 }
 
 ///|
+/// Number of data rows in the table.
 pub fn Table::row_count(self : Table) -> Int32 {
   self.rows.length()
 }
 
 ///|
+/// Number of columns in the table.
 pub fn Table::column_count(self : Table) -> Int32 {
   self.columns.length()
 }

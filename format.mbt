@@ -7,16 +7,19 @@ fn esc(code : String) -> String {
 }
 
 ///|
+/// ANSI reset sequence (style reset).
 pub fn ansi_reset() -> String {
   esc("[0m")
 }
 
 ///|
+/// ANSI bold-cyan sequence used for table headers.
 pub fn ansi_bold_cyan() -> String {
   esc("[1;36m")
 }
 
 ///|
+/// ANSI dim sequence used for table separators.
 pub fn ansi_dim() -> String {
   esc("[2m")
 }

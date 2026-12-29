@@ -22,6 +22,7 @@ pub struct Condition {
 }
 
 ///|
+/// Build a filter condition on `column` with operator `op` and target `value`.
 pub fn Condition::new(column : String, op : Op, value : String) -> Condition {
   { column, op, value, }
 }
@@ -43,6 +44,7 @@ pub struct Agg {
 }
 
 ///|
+/// Build an aggregate over `column` using `kind` (use "_" for whole-row count).
 pub fn Agg::new(column : String, kind : AggKind) -> Agg {
   { column, kind, }
 }
