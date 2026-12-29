@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- Bilingual documentation: Chinese README (`README.zh.md`) and demo walkthrough (`DEMO.zh.md`)
+- README: fix chart option description and binary path note
+
 ## 0.4.1
 
 - Document all remaining public API functions
