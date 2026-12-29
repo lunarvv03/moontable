@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Document all remaining public API functions
+
 ## 0.4.0
 
 - Library: expose query-DSL parsing helpers (`parse_condition`, `parse_agg_spec`,
