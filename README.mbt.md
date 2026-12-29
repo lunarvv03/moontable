@@ -7,6 +7,7 @@ Zero runtime dependencies, single native binary, and also compiles to WASM.
 ## Features
 
 - **RFC 4180 CSV reader** — quoting, escaped quotes, embedded commas/newlines, CRLF/LF, empty records; automatic type inference (`Int`, `Double`, `Bool`, `String`, `Null`)
+- **JSONL / JSON support** — read `.jsonl` (one JSON object per line) and `.json` documents into tables; export any result with `--format json`
 - **Query pipeline** — `--where` (8 operators, case-insensitive text matching), `--select`, `--sort`, `--head`, `--tail`
 - **Aggregation** — `group by` columns with `count`, `sum`, `avg`, `min`, `max`, multiple aggregates per group
 - **Inner join** — merge two CSV tables on a key column
@@ -31,7 +32,7 @@ moon build --target native
 ## Usage
 
 ```
-moontable <file.csv> [query options]
+moontable <file> [query options]
 moontable info <file.csv>
 moontable --help | --version
 ```
@@ -47,7 +48,7 @@ Query options:
 | `--group a,b` | Group by columns |
 | `--agg "sum(x),avg(x),count(_),min(x),max(x)"` | Aggregates (use with `--group`; `count(_)` counts rows) |
 | `--join other.csv --on col [--right-on col]` | Inner join on a key column |
-| `--format table\|csv\|tsv` | Output format (default: table) |
+| `--format table\|csv\|tsv\|json` | Output format (default: table) |
 | `--no-color` | Disable ANSI colors |
 | `--chart bar\|line --x col --y col [--out file.svg]` | Render SVG chart of the result |
 | `--where` can be repeated | Multiple conditions are ANDed |
@@ -74,6 +75,9 @@ moontable data.csv --chart bar --x name --y salary --out salaries.svg
 
 # Table overview
 moontable info data.csv
+
+# JSONL input and JSON output
+moontable events.jsonl --where "status=active" --format json
 ```
 
 Sample output:
@@ -94,6 +98,7 @@ Sample output:
 ├── types.mbt      value model, number parsing, type inference, Table
 ├── csv.mbt        RFC 4180 CSV reader
 ├── query.mbt      filter / select / sort / group-aggregate / join
+├── json.mbt       JSON parser/serializer, JSONL table reader, JSON output
 ├── format.mbt     table / CSV / TSV output + SVG bar & line charts
 ├── cmd/main/      command-line interface
 └── *_wbtest.mbt   whitebox tests (value + csv + query + format)
