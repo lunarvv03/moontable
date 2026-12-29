@@ -12,7 +12,8 @@ Zero runtime dependencies, single native binary, and also compiles to WASM.
 - **Aggregation** — `group by` columns with `count`, `sum`, `avg`, `min`, `max`, multiple aggregates per group
 - **Inner join** — merge two CSV tables on a key column
 - **Output** — aligned ANSI-colored terminal table, CSV export (pipe-friendly), TSV export
-- **Charts** — standalone SVG **bar** and **line** charts generated from your filtered/grouped data
+- **TSV input** — tab-separated files parse through the same RFC 4180 state machine
+- **Charts** — standalone SVG **bar**, **line**, **scatter** and **histogram** charts generated from your filtered/grouped data
 - **Table info** — row/column counts and per-column type summary
 
 ## Quick start
@@ -82,6 +83,10 @@ moontable info data.csv
 
 # JSONL input and JSON output
 moontable events.jsonl --where "status=active" --format json
+
+# Scatter and histogram charts
+moontable data.csv --chart scatter --x score --y salary --out scatter.svg
+moontable data.csv --chart histogram --y salary --out hist.svg
 ```
 
 Sample output:

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- TSV input (`.tsv` / `.tab`) sharing the RFC 4180 parser
+- New `--chart scatter` and `--chart histogram` SVG chart types
+- Chart coordinates formatted to at most two decimals
+- Test suite grown to 49 tests
+
 ## 0.2.0
 
 - JSON / JSONL support: `parse_json`, `parse_jsonl`, `json_to_table`, `format_json`
