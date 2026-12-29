@@ -578,7 +578,6 @@ pub fn histogram_svg(
         "<text x=\"\{fmt_num(bx + bar_w / 2.0)}\" y=\"\{fmt_num(by - 4.0)}\" fill=\"#9aa3af\" font-size=\"10\" text-anchor=\"middle\" font-family=\"sans-serif\">\{counts[b]}</text>"
     }
     let lo = min_v + span * b.to_double() / nbins.to_double()
-    let hi = min_v + span * (b + 1).to_double() / nbins.to_double()
     if b % 2 == 0 || nbins <= 6 {
       svg = svg +
         "<text x=\"\{fmt_num(bx + bar_w / 2.0)}\" y=\"\{fmt_num(axis_y0 + 18.0)}\" fill=\"#9aa3af\" font-size=\"9\" text-anchor=\"middle\" font-family=\"sans-serif\">\{fmt_num(lo)}</text>"
