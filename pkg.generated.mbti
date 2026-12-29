@@ -1,0 +1,103 @@
+// Generated file, DON'T EDIT IT
+package "lunarvv03/moontable"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn ansi_bold_cyan() -> String
+
+pub fn ansi_dim() -> String
+
+pub fn ansi_reset() -> String
+
+pub fn bar_chart_svg(Table, String, String, String) -> String
+
+pub fn compare_values(Value, Value) -> Int32
+
+pub fn csv_field(String) -> String
+
+pub fn format_csv(Table) -> String
+
+pub fn format_table(Table, Bool) -> String
+
+pub fn format_tsv(Table) -> String
+
+pub fn infer_value(String) -> Value
+
+pub fn line_chart_svg(Table, String, String, String) -> String
+
+pub fn matches_condition(Value, Op, String) -> Bool
+
+pub fn parse_csv(String) -> Table
+
+pub fn parse_double_text(String) -> Double?
+
+pub fn parse_int_text(String) -> Int32?
+
+// Errors
+
+// Types and methods
+pub struct Agg {
+  column : String
+  kind : AggKind
+}
+pub fn Agg::new(String, AggKind) -> Self
+
+pub(all) enum AggKind {
+  Count
+  Sum
+  Avg
+  Min
+  Max
+}
+
+pub struct Condition {
+  column : String
+  op : Op
+  value : String
+}
+pub fn Condition::new(String, Op, String) -> Self
+
+pub(all) enum Op {
+  Eq
+  Ne
+  Gt
+  Ge
+  Lt
+  Le
+  Contains
+  StartsWith
+  EndsWith
+}
+
+pub struct Table {
+  columns : Array[String]
+  rows : Array[Array[Value]]
+}
+pub fn Table::column_count(Self) -> Int32
+pub fn Table::filter_rows(Self, Array[Condition]) -> Self
+pub fn Table::group_aggregate(Self, Array[String], Array[Agg]) -> Self
+pub fn Table::head(Self, Int32) -> Self
+pub fn Table::index_of(Self, String) -> Int32?
+pub fn Table::join_inner(Self, Self, String, String) -> Self
+pub fn Table::new(Array[String]) -> Self
+pub fn Table::row_count(Self) -> Int32
+pub fn Table::select_columns(Self, Array[String]) -> Self
+pub fn Table::sort_by_column(Self, String, Bool) -> Self
+pub fn Table::tail(Self, Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Value {
+  Null
+  Bool(Bool)
+  Int(Int32)
+  Double(Double)
+  Str(String)
+}
+pub fn Value::to_string(Self) -> String
+
+// Type aliases
+
+// Traits
