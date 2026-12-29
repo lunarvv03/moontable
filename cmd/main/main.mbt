@@ -3,7 +3,7 @@
 ///|
 fn print_help() -> Unit {
   println(
-    "moontable — terminal data toolkit for CSV data\n\nUsage:\n  moontable <file> [query options]            Run a query pipeline (CSV / JSONL / JSON)\n  moontable info <file.csv>                   Show table summary\n  moontable --help | --version\n\nQuery options:\n  --where \"col=value\"      Filter rows (ops: = != > >= < <= ~ ^ $)\n                           ~ contains, ^ starts with, $ ends with (case-insensitive)\n  --select a,b,c           Project columns, in order\n  --sort col[:desc]        Sort by a column (default ascending)\n  --head N | --tail N      Keep first / last N rows\n  --group a,b              Group by columns\n  --agg \"sum(x),avg(x),count(_),min(x),max(x)\"\n                           Aggregates (use with --group; count(_) counts rows)\n  --join other.csv --on col [--right-on col]\n                           Inner join another CSV on a key column\n  --format table|csv|tsv|json   Output format (default: table)\n  --no-color               Disable ANSI color in table output\n\nChart options:\n  --chart bar|line         Render an SVG chart of the (filtered) table\n  --x col --y col          Category and numeric columns\n  --out file.svg           Write SVG to a file (default: stdout)\n\nPipeline order: join -> where -> group/agg -> select -> sort -> head/tail",
+    "moontable — terminal data toolkit for CSV data\n\nUsage:\n  moontable <file> [query options]            Run a query pipeline (CSV / TSV / JSONL / JSON)\n  moontable info <file.csv>                   Show table summary\n  moontable --help | --version\n\nQuery options:\n  --where \"col=value\"      Filter rows (ops: = != > >= < <= ~ ^ $)\n                           ~ contains, ^ starts with, $ ends with (case-insensitive)\n  --select a,b,c           Project columns, in order\n  --sort col[:desc]        Sort by a column (default ascending)\n  --head N | --tail N      Keep first / last N rows\n  --group a,b              Group by columns\n  --agg \"sum(x),avg(x),count(_),min(x),max(x)\"\n                           Aggregates (use with --group; count(_) counts rows)\n  --join other.csv --on col [--right-on col]\n                           Inner join another CSV on a key column\n  --format table|csv|tsv|json   Output format (default: table)\n  --no-color               Disable ANSI color in table output\n\nChart options:\n  --chart bar|line|scatter|histogram   Render an SVG chart of the (filtered) table\n  --x col --y col          Columns for the chart (histogram needs only --y)\n  --out file.svg           Write SVG to a file (default: stdout)\n\nPipeline order: join -> where -> group/agg -> select -> sort -> head/tail",
   )
 }
 
@@ -287,10 +287,11 @@ async fn run(args : Array[String]) -> Unit {
   // chart mode
   if chart_kind != "" {
     let title = if files.length() > 0 { file } else { "chart" }
-    let svg = if chart_kind == "line" {
-      @lib.line_chart_svg(t, x_col, y_col, title)
-    } else {
-      @lib.bar_chart_svg(t, x_col, y_col, title)
+    let svg = match chart_kind {
+      "line" => @lib.line_chart_svg(t, x_col, y_col, title)
+      "scatter" => @lib.scatter_chart_svg(t, x_col, y_col, title)
+      "histogram" => @lib.histogram_svg(t, y_col, 10, title)
+      _ => @lib.bar_chart_svg(t, x_col, y_col, title)
     }
     if out_file != "" {
       @fs.write_text(out_file, svg)
@@ -381,6 +382,8 @@ fn parse_input(path : String, text : String) -> @lib.Table {
       Some(j) => @lib.json_to_table(j)
       None => @lib.parse_jsonl(text)
     }
+  } else if path.has_suffix(".tsv") || path.has_suffix(".tab") {
+    @lib.parse_tsv(text)
   } else {
     @lib.parse_csv(text)
   }
